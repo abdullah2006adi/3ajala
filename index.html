@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>العجلة الدوارة</title>
+<meta name="claude:search" content="عجلة حظ دوارة ملونة بإطار ذهبي مزخرف وجوهرة في وسطها. يكتب المستخدم عبارات تظهر على بطاقات العجلة، ثم يدير العجلة فتتوهج الجوهرة ويتوقف العقرب على عبارة يعرضها في نافذة. تشبه عجلة الأسئلة أو عجلة الجوائز في الفصل.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2a1b5e,#140c33);--bg2:light-dark(#3d2a85,#241657);--ink:#fdf6e6;--gold:#f2c14e;--gold2:#c8891e;--panel:light-dark(rgba(255,255,255,.1),rgba(255,255,255,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 35%,var(--bg2),var(--bg) 70%);color:var(--ink);font:17px/1.6 Cairo,Tahoma,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font:700 44px/1.05 "Reem Kufi",Cairo,sans-serif;color:var(--gold);margin:0 0 6px}
+#box{position:relative;width:100%;height:80vh}
+#stage{position:absolute;top:0;left:0;width:1190px;height:1442px;transform-origin:0 0}
+#stage img,#stage .lay{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
+#wheelBox{left:79px;top:183px;width:1036px;height:1036px;will-change:transform;cursor:pointer}
+#wheelBox img{left:0;top:0;width:100%;height:100%}
+.lbl{position:absolute;left:50%;top:50%;width:150px;height:200px;margin:-100px 0 0 -75px;display:flex;align-items:center;justify-content:center;text-align:center;color:#4a2508;font-weight:800;line-height:1.15;overflow-wrap:anywhere;pointer-events:none}
+#frame{left:0;top:78px;width:1190px}
+#glow{left:477px;top:583px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(190,140,255,.7) 35%,rgba(90,200,255,.35) 55%,transparent 72%);opacity:0;transition:opacity .5s;pointer-events:none;mix-blend-mode:screen}
+#gem{left:516px;top:622px;width:162px;cursor:pointer;transition:filter .5s}
+#pointer{left:506px;top:0;width:180px}
+.spinning #glow{opacity:1;animation:pulse .6s ease-in-out infinite alternate}
+.spinning #gem{animation:shine .6s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(.8);opacity:.55}to{transform:scale(1.25);opacity:1}}
+@keyframes shine{from{filter:brightness(1.1) drop-shadow(0 0 8px #fff)}to{filter:brightness(1.6) saturate(1.4) drop-shadow(0 0 30px #e9d2ff) drop-shadow(0 0 60px #7fd6ff)}}
+@media(prefers-reduced-motion:reduce){.spinning #glow,.spinning #gem{animation:none}}
+aside{background:var(--panel);border:1px solid rgba(242,193,78,.35);border-radius:20px;padding:22px}
+label{display:block;font-weight:800;margin-bottom:6px}
+textarea{width:100%;min-height:260px;font:16px/1.7 Cairo,sans-serif;border-radius:12px;border:2px solid rgba(242,193,78,.5);background:rgba(0,0,0,.25);color:var(--ink);padding:10px 12px;resize:vertical}
+textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hint{font-size:14px;opacity:.8;margin:6px 0 14px}
+button{font:800 20px Cairo,sans-serif;min-height:48px;border-radius:14px;border:0;cursor:pointer}
+#spin{width:100%;font-size:26px;padding:10px;color:#3a1d00;background:linear-gradient(#ffe08a,var(--gold) 45%,var(--gold2));box-shadow:0 6px 0 #8a5510,0 10px 24px rgba(0,0,0,.35)}
+#spin:active{transform:translateY(3px);box-shadow:0 3px 0 #8a5510}
+#spin:disabled{filter:grayscale(.6);cursor:wait}
+.row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.row input{width:22px;height:22px;accent-color:var(--gold)}
+#mute{background:rgba(255,255,255,.12);color:var(--ink);font-size:16px;padding:0 14px;margin-inline-start:auto}
+#res{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,5,30,.6);z-index:9;padding:16px}
+#res.on{display:grid}
+#card{background:linear-gradient(#fff8e6,#f6e2b6);color:#4a2508;border:6px solid var(--gold);border-radius:24px;padding:28px 36px;text-align:center;max-width:560px;box-shadow:0 0 60px rgba(242,193,78,.6);animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+#card p{margin:0;font-size:18px;opacity:.75}
+#card h2{font:700 clamp(32px,6vw,54px)/1.2 "Reem Kufi",Cairo,sans-serif;margin:8px 0 20px;overflow-wrap:anywhere}
+#card button{background:var(--gold);color:#3a1d00;padding:0 30px}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+</style>
+</head>
+<body>
+<main>
+  <div id="box"><div id="stage">
+    <div id="wheelBox" class="lay"><img src="wheel.webp" alt="العجلة"><div id="labels"></div></div>
+    <img id="frame" src="frame.webp" alt="">
+    <div id="glow" class="lay"></div>
+    <img id="gem" src="gem.webp" alt="الجوهرة">
+    <img id="pointer" src="pointer.webp" alt="">
+  </div></div>
+  <aside>
+    <h1>العجلة الدوارة</h1>
+    <label for="items">العبارات (كل عبارة في سطر، حتى 10)</label>
+    <textarea id="items" spellcheck="false"></textarea>
+    <p class="hint" id="count"></p>
+    <button id="spin">أدِر العجلة</button>
+    <div class="row">
+      <input type="checkbox" id="remove"><label for="remove" style="margin:0;font-weight:600">احذف العبارة بعد ظهورها</label>
+      <button id="mute" type="button">الصوت: يعمل</button>
+    </div>
+  </aside>
+</main>
+<div id="res" role="dialog" aria-modal="true"><div id="card"><p>وقف العقرب على</p><h2 id="win"></h2><button id="ok">حسنًا</button></div></div>
+<script>
+{
+const N=10,STEP=360/N,R=335;
+const $=i=>document.getElementById(i);
+const ta=$('items'),labels=$('labels'),wheel=$('wheelBox'),stage=$('stage'),box=$('box');
+const sample=['سؤال إضافي','نقطة إضافية','اقرأ آية','أعد المحاولة','نجمة ذهبية','سؤال صعب','سؤال سهل','اختر زميلك','جائزة','حظ أوفر'];
+let saved=null;try{saved=localStorage.getItem('wheel-items')}catch(e){}
+ta.value=saved??sample.join('\n');
+let rot=0,spinning=false,muted=false,list=[];
+function items(){return ta.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,N)}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fit(el){let f=44;el.style.fontSize=f+'px';while(f>14&&(el.scrollHeight>200||el.scrollWidth>150)){f-=2;el.style.fontSize=f+'px'}}
+function draw(){
+  const it=items();list=it.length?Array.from({length:N},(_,i)=>it[i%it.length]):Array(N).fill('');
+  labels.innerHTML=list.map((t,i)=>`<div class="lbl" style="transform:rotate(${i*STEP}deg) translateY(-${R}px)">${esc(t)}</div>`).join('');
+  labels.querySelectorAll('.lbl').forEach(fit);
+  const n=ta.value.split('\n').map(s=>s.trim()).filter(Boolean).length;
+  $('count').textContent=n>N?`عدد العبارات ${n}، وتظهر أول 10 فقط.`:n<N&&n>0?`عدد العبارات ${n}، وتتكرر لتملأ الخانات العشر.`:n?'العجلة مكتملة.':'اكتب عبارة واحدة على الأقل.';
+  try{localStorage.setItem('wheel-items',ta.value)}catch(e){}
+}
+function scale(){const w=box.clientWidth,s=Math.min(w/1190,innerHeight*.88/1442);box.style.height=1442*s+'px';stage.style.left=(w-1190*s)/2+'px';stage.style.transform=`scale(${s})`}
+addEventListener('resize',scale);
+const ro=new ResizeObserver(scale);ro.observe(box);
+let ac=null;
+function tick(){if(muted)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=900+Math.random()*200;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.06);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.07)}catch(e){}}
+function chime(){if(muted)return;try{ac=ac||new AudioContext();[523,659,784,1047].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)})}catch(e){}}
+function spin(){
+  if(spinning||!items().length)return;
+  spinning=true;$('spin').disabled=true;stage.classList.add('spinning');
+  try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+  const start=rot,target=start+360*(5+Math.floor(Math.random()*3))+Math.random()*360,dur=6000,t0=performance.now();
+  let last=Math.floor((start+STEP/2)/STEP);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){
+    const p=Math.min(1,(now-t0)/(reduce?1200:dur)),e=1-Math.pow(1-p,4);
+    rot=start+(target-start)*e;wheel.style.transform=`rotate(${rot}deg)`;
+    const b=Math.floor((rot+STEP/2)/STEP);if(b!==last){last=b;tick()}
+    if(p<1)requestAnimationFrame(frame);else done();
+  }
+  requestAnimationFrame(frame);
+}
+function done(){
+  spinning=false;$('spin').disabled=false;stage.classList.remove('spinning');
+  const k=((Math.round(-rot/STEP)%N)+N)%N,word=list[k];
+  $('win').textContent=word;$('res').classList.add('on');chime();$('ok').focus();
+  if($('remove').checked){const it=items(),i=it.indexOf(word);if(i>-1){it.splice(i,1);ta.value=it.join('\n');draw()}}
+}
+ta.addEventListener('input',draw);
+$('spin').addEventListener('click',spin);
+wheel.addEventListener('click',spin);$('gem').addEventListener('click',spin);
+$('ok').addEventListener('click',()=>$('res').classList.remove('on'));
+$('res').addEventListener('click',e=>{if(e.target.id==='res')$('res').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('res').classList.remove('on')});
+$('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent='الصوت: '+(muted?'متوقف':'يعمل')});
+draw();scale();
+(document.fonts?.ready||Promise.resolve()).then(draw);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
